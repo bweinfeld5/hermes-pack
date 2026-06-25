@@ -22,14 +22,14 @@ The loop/goal half is lifted from Anthropic's [`cwc-long-running-agents`](https:
 **2. Install hermes-pack**
 
 ```bash
-/plugin marketplace add <your-github-username>/hermes-pack
+/plugin marketplace add bweinfeld5/hermes-pack
 /plugin install hermes-pack
 ```
 
 Or clone and copy manually:
 
 ```bash
-git clone https://github.com/<your-github-username>/hermes-pack ~/hermes-pack
+git clone https://github.com/bweinfeld5/hermes-pack ~/hermes-pack
 ```
 
 **3. Set up secrets**

@@ -1,4 +1,4 @@
-# hermes-pack
+# Hermes for Claude Code
 
 A drop-in **long-running agent harness** for Claude Code. Install it once and your Claude Code session gets:
 

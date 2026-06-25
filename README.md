@@ -1,4 +1,4 @@
-# Hermes for Claude Code
+# Clyde Code
 
 A drop-in **long-running agent harness** for Claude Code. Install it once and your Claude Code session gets:
 
@@ -19,30 +19,30 @@ The loop/goal half is lifted from Anthropic's [`cwc-long-running-agents`](https:
 1. Open Telegram → search `@BotFather` → `/newbot`
 2. Follow the prompts, copy the token it gives you (looks like `123456:ABC-DEF...`)
 
-**2. Install hermes-pack**
+**2. Install Clyde Code**
 
 ```bash
-/plugin marketplace add bweinfeld5/hermes-pack
-/plugin install hermes-pack
+/plugin marketplace add bweinfeld5/clyde-code
+/plugin install clyde-code
 ```
 
 Or clone and copy manually:
 
 ```bash
-git clone https://github.com/bweinfeld5/hermes-pack ~/hermes-pack
+git clone https://github.com/bweinfeld5/clyde-code ~/clyde-code
 ```
 
 **3. Set up secrets**
 
 ```bash
-cp ~/hermes-pack/secrets.env.template ~/hermes-pack/secrets.env
+cp ~/clyde-code/secrets.env.template ~/clyde-code/secrets.env
 # edit secrets.env — fill in TELEGRAM_BOT_TOKEN and PROJECT_DIR at minimum
 ```
 
 Find your Telegram chat ID (do this after texting the bot once):
 
 ```bash
-TELEGRAM_BOT_TOKEN=<your-token> ~/hermes-pack/scripts/get-telegram-chat-id.sh
+TELEGRAM_BOT_TOKEN=<your-token> ~/clyde-code/scripts/get-telegram-chat-id.sh
 ```
 
 Fill `TELEGRAM_ALLOWED_CHAT_ID` with the number it prints.
@@ -61,13 +61,13 @@ This creates `PROGRESS.md`, a results file, and a git baseline so headless runs 
 
 **One-time / manual:**
 ```bash
-source ~/hermes-pack/secrets.env
-~/hermes-pack/scripts/telegram-bridge.sh
+source ~/clyde-code/secrets.env
+~/clyde-code/scripts/telegram-bridge.sh
 ```
 
 **Always-on (auto-starts on login):**
 ```bash
-cp ~/hermes-pack/launchd/com.hermespack.telegram-bridge.plist ~/Library/LaunchAgents/
+cp ~/clyde-code/launchd/com.hermespack.telegram-bridge.plist ~/Library/LaunchAgents/
 launchctl load ~/Library/LaunchAgents/com.hermespack.telegram-bridge.plist
 ```
 

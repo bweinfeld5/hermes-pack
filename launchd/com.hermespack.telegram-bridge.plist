@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Always-on Telegram bridge. Install:
+       cp launchd/com.hermespack.telegram-bridge.plist ~/Library/LaunchAgents/
+       launchctl load ~/Library/LaunchAgents/com.hermespack.telegram-bridge.plist
+     Stop:  launchctl unload ~/Library/LaunchAgents/com.hermespack.telegram-bridge.plist
+     Edit the paths below to your home dir if different. -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.hermespack.telegram-bridge</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>-lc</string>
+    <string>exec "$HOME/hermes-pack/scripts/telegram-bridge.sh"</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>/tmp/hermespack-telegram.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/hermespack-telegram.err.log</string>
+</dict>
+</plist>

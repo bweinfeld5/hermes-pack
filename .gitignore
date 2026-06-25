@@ -1,0 +1,11 @@
+# operator / ephemeral control files (created in target projects, never committed)
+AGENT_STOP
+STEER.md
+.claude/.evidence-reads
+
+# local secrets for the messaging bridge
+secrets.env
+*.local.env
+
+# scratch
+.firecrawl/

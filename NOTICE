@@ -1,0 +1,30 @@
+hermes-pack
+===========
+
+This plugin bundles two layers under different terms:
+
+1) Lifted primitives (Apache License 2.0)
+   The following files are copied, with light adaptation, from
+   anthropics/cwc-long-running-agents
+   (https://github.com/anthropics/cwc-long-running-agents),
+   Copyright 2026 Anthropic PBC, SPDX-License-Identifier: Apache-2.0.
+   Their original copyright and SPDX headers are preserved in-file:
+
+     hooks/kill-switch.sh
+     hooks/steer.sh
+     hooks/track-read.sh
+     hooks/verify-gate.sh
+     hooks/commit-on-stop.sh
+     agents/evaluator.md
+
+   The quality-loop conventions (progress file, proof-before-passing,
+   one-feature-at-a-time) derive from Anthropic's "Effective Harnesses for
+   Long-Running Agents" (Nov 2025) and "Harness Design for Long-Running
+   Application Development" (Mar 2026).
+
+   A copy of the Apache 2.0 license should accompany the lifted files; see
+   the upstream repo's LICENSE.
+
+2) Net-new layer (this project's license)
+   The scheduling skill, messaging-bridge skill, sms-bridge.sh, the plugin
+   packaging, and the remaining skills/commands are original to hermes-pack.

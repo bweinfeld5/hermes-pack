@@ -1,0 +1,11 @@
+{
+  "name": "hermes-pack",
+  "owner": { "name": "Ben Weinfeld" },
+  "plugins": [
+    {
+      "name": "hermes-pack",
+      "source": "./",
+      "description": "Long-running agent harness + scheduling + messaging front door for Claude Code."
+    }
+  ]
+}

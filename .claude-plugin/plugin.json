@@ -1,0 +1,7 @@
+{
+  "name": "hermes-pack",
+  "version": "0.1.0",
+  "description": "Drop-in long-running agent harness for Claude Code: quality-loop primitives (progress file, fresh-context evaluator, verify gate, kill switch, auto-commit) wired together with unattended scheduling and a text-your-agent messaging front door. Inspired by the Hermes SMS assistant.",
+  "author": { "name": "Ben Weinfeld" },
+  "keywords": ["long-running", "autonomous", "harness", "schedule", "goal", "loop", "sms", "telegram", "hermes"]
+}

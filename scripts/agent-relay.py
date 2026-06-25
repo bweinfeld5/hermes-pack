@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-"""hermes-pack — stream a headless `claude -p` run to Telegram with live progress.
+"""Clyde Code — stream a headless `claude -p` run to Telegram with live progress.
 
-Reads config from env, runs Claude Code in stream-json mode, and pushes:
-  • a "working" indicator immediately,
-  • optional live tool/thinking updates as the agent works (SHOW_PROGRESS / SHOW_THINKING),
-  • the final answer, formatted plain-text for a phone screen.
+All progress updates are edited into ONE message in place (no message-per-tool spam).
+Sends one status message immediately, appends each tool as a line, then replaces the
+whole thing with the final answer when done.
 
 Invoked by telegram-bridge.sh as: agent-relay.py "<prompt>" "<chat_id>"
-Latency levers it applies: MCP servers off by default (BRIDGE_MCP_CONFIG), optional
-smaller model (CLAUDE_MODEL), optional turn cap (MAX_TURNS).
 """
 import json, os, subprocess, sys, urllib.parse, urllib.request
 
@@ -38,26 +35,44 @@ API = "https://api.telegram.org/bot" + TOKEN
 def tg(method, **params):
     data = urllib.parse.urlencode(params).encode()
     try:
-        urllib.request.urlopen(API + "/" + method, data=data, timeout=20).read()
+        raw = urllib.request.urlopen(API + "/" + method, data=data, timeout=20).read()
+        return json.loads(raw)
     except Exception as e:
         print("tg %s failed: %s" % (method, e), file=sys.stderr)
+        return {}
 
 def send(text):
+    """Send a new message; returns message_id or None."""
     text = text or "done"
-    for i in range(0, len(text), 4000):          # Telegram 4096-char cap
-        tg("sendMessage", chat_id=CHAT, text=text[i:i+4000])
+    resp = tg("sendMessage", chat_id=CHAT, text=text[:4096])
+    return (resp.get("result") or {}).get("message_id")
+
+def edit(message_id, text):
+    """Edit an existing message in place. Silently ignores 'message not modified' errors."""
+    if not message_id:
+        return
+    text = text[:4096] or "…"
+    tg("editMessageText", chat_id=CHAT, message_id=message_id, text=text)
+
+def send_final(message_id, text):
+    """Replace the live status message with the final answer; chunk if >4096 chars."""
+    text = text or "done"
+    edit(message_id, text[:4096])
+    for i in range(4096, len(text), 4096):
+        tg("sendMessage", chat_id=CHAT, text=text[i:i+4096])
 
 def typing():
     tg("sendChatAction", chat_id=CHAT, action="typing")
 
-def tool_summary(b):
+def tool_line(b):
     name = b.get("name", "tool")
-    inp = b.get("input", {}) or {}
+    inp  = b.get("input", {}) or {}
     hint = inp.get("command") or inp.get("file_path") or inp.get("pattern") or inp.get("description") or ""
-    hint = str(hint).replace("\n", " ")[:80]
+    hint = str(hint).replace("\n", " ")[:60]
     icon = {"Bash": "🖥", "Read": "📖", "Edit": "✏️", "Write": "📝",
-            "Grep": "🔎", "Glob": "🗂", "WebFetch": "🌐", "WebSearch": "🌐"}.get(name, "🔧")
-    return ("%s %s%s" % (icon, name, (": " + hint) if hint else "")).strip()
+            "Grep": "🔎", "Glob": "🗂", "WebFetch": "🌐", "WebSearch": "🌐",
+            "Agent": "🤖", "Task": "📋"}.get(name, "🔧")
+    return "%s %s%s" % (icon, name, (": " + hint) if hint else "")
 
 # --- build the claude command ---
 cmd = [CLAUDE_BIN, "-p", PROMPT,
@@ -68,8 +83,6 @@ cmd = [CLAUDE_BIN, "-p", PROMPT,
 cmd += (["--session-id", SID] if SESSION_NEW else ["--resume", SID]) if SID else []
 if MODEL:     cmd += ["--model", MODEL]
 if MAX_TURNS: cmd += ["--max-turns", MAX_TURNS]
-# Free navigation: every dir in ADD_DIRS becomes reachable beyond PROJECT_DIR, so the
-# texted agent doesn't wall on "X is outside the working directory". Default = $HOME.
 for d in os.environ.get("ADD_DIRS", os.path.expanduser("~")).split():
     if d:
         cmd += ["--add-dir", os.path.expanduser(d)]
@@ -79,8 +92,10 @@ if CLEAR_KEY:
     env.pop("ANTHROPIC_API_KEY", None)
 
 typing()
-if SHOW_PROGRESS:
-    send("⏳ working…")
+
+# One live message — all progress edits happen in place, no new messages per tool.
+live_id = send("⏳ working…") if SHOW_PROGRESS else None
+tool_lines = []
 
 final = ""
 err_tail = []
@@ -99,12 +114,15 @@ try:
         if t == "assistant":
             for b in e.get("message", {}).get("content", []):
                 bt = b.get("type")
-                if bt == "tool_use" and SHOW_PROGRESS:
-                    typing(); send(tool_summary(b))
-                elif bt == "thinking" and SHOW_THINKING:
+                if bt == "tool_use" and SHOW_PROGRESS and live_id:
+                    tool_lines.append(tool_line(b))
+                    status = "⏳ working…\n" + "\n".join(tool_lines[-12:])  # keep last 12
+                    edit(live_id, status)
+                elif bt == "thinking" and SHOW_THINKING and live_id:
                     th = (b.get("thinking", "") or "").strip().replace("\n", " ")
                     if th:
-                        send("💭 " + th[:300])
+                        tool_lines.append("💭 " + th[:120])
+                        edit(live_id, "⏳ working…\n" + "\n".join(tool_lines[-12:]))
         elif t == "result":
             final = e.get("result", "") or final
     rc = p.wait()
@@ -114,4 +132,8 @@ try:
 except Exception as ex:
     final = "⚠️ Bridge error: %s" % ex
 
-send(final or "⚠️ No response. " + " ".join(err_tail)[:200])
+answer = final or "⚠️ No response. " + " ".join(err_tail)[:200]
+if live_id:
+    send_final(live_id, answer)
+else:
+    send(answer)
